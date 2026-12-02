@@ -116,9 +116,9 @@
     <div class="edrow"><span>גובה</span><button data-d="-5">−</button><input id="edH" type="number" inputmode="numeric"><button data-d="5">+</button><small>ס״מ</small></div>
     <div class="edrow edrot"><span>סיבוב</span><button data-rot="90">⟲90°</button><button data-rot="15">⟲15°</button><b id="edAng">0°</b><button data-rot="-15">⟳15°</button><button data-rot="-90">⟳90°</button></div>
     <div class="edrow"><button id="edDup">⧉ שכפול</button><button id="edDel">🗑 מחיקה</button><button id="edClose">סגירה</button></div>
-    <div class="edhint">גרירה – הזזה של הפריט · חיצים במקלדת – הזזה של 1 ס״מ (עם Shift – 10 ס״מ)<br>המספרים הכתומים – המרחק בס״מ לקיר או לרהיט הקרוב בכל כיוון</div>
+    <div class="edhint">גרירה של הפריט הנבחר – הזזה שלו (גרירה בכל מקום אחר מזיזה את המבט) · חיצים במקלדת – הזזה של 1 ס״מ (עם Shift – 10 ס״מ)<br>המספרים הכתומים – המרחק בס״מ לקיר או לרהיט הקרוב בכל כיוון</div>
   </div>
-  <div id="edAdd"><div class="edcap">לחיצה על פריט בהדמיה בוחרת אותו. להוספת פריט חדש (יופיע במרכז המסך):</div><div id="edCat"></div></div>
+  <div id="edAdd"><div class="edcap">לחיצה על פריט בוחרת אותו, ואז אפשר לגרור אותו. להוספת פריט חדש (יופיע במרכז המסך):</div><div id="edCat"></div></div>
   <div class="edf"><button id="edUndo">↶ ביטול</button><button id="edShare">🔗 שיתוף השינויים</button><button id="edReset">איפוס לתוכנית</button></div>
   <input id="edLink" hidden readonly>
   <div id="edInfo"></div>
@@ -157,7 +157,8 @@ scene.background = new THREE.Color('#e9e6e1');
 scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
 const camera = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, 1, 90);
 const controls = new OrbitControls(camera, renderer.domElement);
-controls.enableDamping = true; controls.dampingFactor = 0.22; controls.rotateSpeed = 0.9; controls.panSpeed = 1.0; controls.zoomSpeed = 0.9;   // tight response: the view follows the mouse with almost no lag controls.screenSpacePanning = false; controls.mouseButtons = { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE }; controls.touches = { ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_ROTATE }; controls.listenToKeyEvents(window); controls.minDistance = 2.5; controls.maxDistance = 70; controls.maxPolarAngle = Math.PI / 2 - 0.05;
+controls.enableDamping = true; controls.dampingFactor = 0.22; controls.rotateSpeed = 0.9; controls.panSpeed = 1.0; controls.zoomSpeed = 0.9;   // tight response: the view follows the mouse with almost no lag
+controls.screenSpacePanning = false; controls.mouseButtons = { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE }; controls.touches = { ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_ROTATE }; controls.listenToKeyEvents(window); controls.minDistance = 2.5; controls.maxDistance = 70; controls.maxPolarAngle = Math.PI / 2 - 0.05;
 
 scene.add(new THREE.HemisphereLight('#ffffff', '#cdbfae', 0.35));
 const sun = new THREE.DirectionalLight('#ffe6c4', 2.3);
@@ -672,13 +673,13 @@ zin.onclick = () => walk.on || zoomBy(.75); zout.onclick = () => walk.on || zoom
 for (const [b, v] of [[zin, 1], [zout, -1]]) { b.addEventListener('pointerdown', () => { if (walk.on) { walk.hold = v; walk.to = null; } }); for (const t of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(t, () => walk.hold = 0); b.addEventListener('contextmenu', e => e.preventDefault()); }
 const ray = new THREE.Raycaster(); let down = null;
 renderer.domElement.addEventListener('pointerdown', e => down = e.pointerType === 'touch' ? null : [e.clientX, e.clientY]);
-renderer.domElement.addEventListener('pointermove', e => { if (e.buttons) return; if (ed.on) { const n = performance.now(); if (n - (ed.hov || 0) > 90) { ed.hov = n; renderer.domElement.style.cursor = edItemAt(e.clientX, e.clientY) ? 'move' : 'grab'; } return; } ray.setFromCamera(new THREE.Vector2(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1), camera); const p = new THREE.Vector3(); const ok = ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), p) && roomAt(p.x * S + OX, p.z * S + OY); renderer.domElement.style.cursor = ok ? 'pointer' : 'grab'; });
+renderer.domElement.addEventListener('pointermove', e => { if (e.buttons) return; if (ed.on) { const n = performance.now(); if (n - (ed.hov || 0) > 90) { ed.hov = n; { const h = edItemAt(e.clientX, e.clientY); renderer.domElement.style.cursor = h ? (h === ed.sel ? 'move' : 'pointer') : 'grab'; } } return; } ray.setFromCamera(new THREE.Vector2(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1), camera); const p = new THREE.Vector3(); const ok = ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), p) && roomAt(p.x * S + OX, p.z * S + OY); renderer.domElement.style.cursor = ok ? 'pointer' : 'grab'; });
 renderer.domElement.addEventListener('pointerup', e => {
   if (e.pointerType === 'touch' || !down || e.button !== 0 || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
   pick(e.clientX, e.clientY);
 });
 function pick(x, y) {
-  if (ed.on) { edSelect(null); return; }   // edit mode: a click on an empty spot clears the selection
+  if (ed.on) { edSelect(edItemAt(x, y)); return; }   // edit mode: a click / tap selects the item under it (empty spot clears the selection)
   ray.setFromCamera(new THREE.Vector2(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1), camera);
   let pt = null;
   if (labels.visible) { const h = ray.intersectObjects(labels.children)[0]; if (h) pt = h.object.position; }
@@ -699,7 +700,7 @@ cv.addEventListener('pointerdown', e => {
   if (e.pointerType !== 'touch') return;
   try { cv.setPointerCapture(e.pointerId); } catch (_) {}
   tp.set(e.pointerId, { x: e.clientX, y: e.clientY }); fly = null; help.style.opacity = 0;
-  tap = tp.size === 1 ? { x: e.clientX, y: e.clientY, t: performance.now() } : null;
+  tap = tp.size === 1 ? { x: e.clientX, y: e.clientY, t: e.timeStamp } : null;
   gest = tp.size === 2 ? { start: two(), last: two(), mode: null } : null;
 });
 cv.addEventListener('pointermove', e => {
@@ -735,7 +736,7 @@ cv.addEventListener('pointermove', e => {
 const endTouch = e => {
   if (!tp.has(e.pointerId)) return;
   tp.delete(e.pointerId); gest = null;
-  if (tp.size === 0 && tap && e.type === 'pointerup' && performance.now() - tap.t < 450) pick(e.clientX, e.clientY);
+  if (tp.size === 0 && tap && e.type === 'pointerup' && e.timeStamp - tap.t < 450) pick(e.clientX, e.clientY);
   tap = null;
 };
 cv.addEventListener('pointerup', endTouch); cv.addEventListener('pointercancel', endTouch);
@@ -759,10 +760,10 @@ function setWalk(on) {
 walkBtn.onclick = () => { if (!walk.on && ed.on) setEdit(false); setWalk(!walk.on); };
 { const wp = new Map(); let wtap = null;
   const on = (type, fn) => addEventListener(type, e => { if (!walk.on || (type === 'pointerdown' ? e.target !== cv : !wp.has(e.pointerId))) return; e.stopPropagation(); fn(e, wp.get(e.pointerId)); }, true);
-  on('pointerdown', e => { try { cv.setPointerCapture(e.pointerId); } catch (_) {} wp.set(e.pointerId, { x: e.clientX, y: e.clientY }); wtap = wp.size === 1 ? { x: e.clientX, y: e.clientY, t: performance.now() } : null; });
+  on('pointerdown', e => { try { cv.setPointerCapture(e.pointerId); } catch (_) {} wp.set(e.pointerId, { x: e.clientX, y: e.clientY }); wtap = wp.size === 1 ? { x: e.clientX, y: e.clientY, t: e.timeStamp } : null; });
   on('pointermove', (e, p) => { if (wtap && Math.hypot(e.clientX - wtap.x, e.clientY - wtap.y) > 8) wtap = null; if (wtap) return;
     if (wp.size === 1) { const k = e.pointerType === 'touch' ? .0055 : .004; walk.yaw += (e.clientX - p.x) * k; walk.pitch = THREE.MathUtils.clamp(walk.pitch + (e.clientY - p.y) * k, -1.1, 1.1); applyLook(); walk.to = null; } p.x = e.clientX; p.y = e.clientY; });
-  const end = e => { wp.delete(e.pointerId); if (wtap && wp.size === 0 && e.type === 'pointerup' && performance.now() - wtap.t < 450) { camera.updateMatrixWorld(); const g = groundAt(e.clientX, e.clientY); if (g && g.distanceTo(camera.position) < 16) walk.to = g; } wtap = null; };
+  const end = e => { wp.delete(e.pointerId); if (wtap && wp.size === 0 && e.type === 'pointerup' && e.timeStamp - wtap.t < 450) { camera.updateMatrixWorld(); const g = groundAt(e.clientX, e.clientY); if (g && g.distanceTo(camera.position) < 16) walk.to = g; } wtap = null; };
   on('pointerup', end); on('pointercancel', end);
   addEventListener('keydown', e => { if (!walk.on) return; walk.keys.add(e.key.toLowerCase()); if (e.key.startsWith('Arrow')) e.preventDefault(); if (e.key === 'Escape') setWalk(false); }, true);
   addEventListener('keyup', e => walk.keys.delete(e.key.toLowerCase()), true);
@@ -914,7 +915,7 @@ function setEdit(on) {
   if (on && walk.on) setWalk(false);
   ed.on = on; document.body.classList.toggle('editing', on); edPanel.hidden = !on; edBtn.textContent = on ? '✓ סיום עריכה' : '✏️ עריכה';
   if (!on) { edSelect(null); edLayout(); } else { edSelect(null);
-    requestAnimationFrame(edLayout); edToast(TOUCH ? 'נגיעה בפריט בוחרת אותו · גרירה מזיזה' : 'לחיצה על פריט בוחרת אותו · גרירה מזיזה'); }
+    requestAnimationFrame(edLayout); edToast(TOUCH ? 'נגיעה בפריט בוחרת אותו · אחר כך גוררים אותו' : 'לחיצה על פריט בוחרת אותו · אחר כך גוררים אותו'); }
 }
 edBtn.onclick = () => setEdit(!ed.on);
 $('edDone').onclick = () => setEdit(false);
@@ -957,9 +958,8 @@ $('edShare').onclick = async () => { const url = location.origin + location.path
 addEventListener('pointerdown', e => {
   if (!ed.on || walk.on || e.target !== cv || (e.pointerType === 'mouse' && e.button !== 0)) return;
   if (ed.drag || tp.size) return;
-  const it = edItemAt(e.clientX, e.clientY); if (!it) return;
+  const it = edItemAt(e.clientX, e.clientY); if (!it || it !== ed.sel) return;   // only the selected item is dragged
   e.stopPropagation(); controls.enabled = false; try { cv.setPointerCapture(e.pointerId); } catch (_) {}
-  if (ed.sel !== it) edSelect(it);
   const h = it.base.y < 1.2 ? it.base.y : 0, g = planeAt(e.clientX, e.clientY, h), t = trOf(it) || {};
   ed.drag = { id: e.pointerId, it, h, sx: e.clientX, sy: e.clientY, moved: false, off: g ? [(t.x ?? it.base.x) - g.x, (t.z ?? it.base.z) - g.z] : [0, 0] };
 }, true);
@@ -990,7 +990,7 @@ addEventListener('keydown', e => { if (ed.on && (e.ctrlKey || e.metaKey) && e.ke
   edCount();
 })();
 
-window.__ed = { ed, items, cur: () => edCur, setEdit, edPack, edUnpack, solids, edItemAt, camera }; window.__proj = v => { v.project(camera); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; };   // test hooks
+window.__ed = { ed, items, cur: () => edCur, setEdit, edPack, edUnpack, solids, edItemAt, camera, controls, tp }; window.__proj = v => { v.project(camera); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; };   // test hooks
 renderer.shadowMap.autoUpdate = false; let frameN = 0, dpr = DPR, slow = 0, fast = 0;   // adaptive resolution keeps dragging smooth on slower GPUs
 renderer.setAnimationLoop(() => {
   const dt = clock.getDelta(); if (frameN++ < 4) renderer.shadowMap.needsUpdate = true;
