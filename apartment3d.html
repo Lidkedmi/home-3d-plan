@@ -427,12 +427,11 @@ function frameArt(x, y, w, d, elev, h, tex) { B(x, y, w, d, h, mat.oak, elev); c
 
 // ================= LIVING ROOM – as in the sale plan: TV on the west party wall, sofa facing it =================
 zone(0, -3.4);
-item('liv.sofa', 'ספה בסלון'); sofa(168, 522, 1, 0, 2.5, 0, mat.boucle, mat.boucleDark, [mat.terracotta, mat.olive, mat.cream, mat.ochre]);
+item('liv.sofa', 'ספה בסלון'); sofa(168, 522, 1, 0, 2.5, -1, mat.boucle, mat.boucleDark, [mat.terracotta, mat.olive, mat.cream, mat.ochre]);
 // nesting coffee tables – travertine + oak
 zone(-55, -45);
-item('liv.ctable', 'שולחן סלון'); C(166.6, 563.6, .3, .05, mat.trav, .33); C(166.6, 563.6, .2, .33, mat.trav, 0, .26);   // 60 cm round coffee table, ~30 cm to sofa and to TV console
-item('liv.side', 'שולחן צד'); C(179, 540, .27, .035, mat.oak, .42); for (const a of [0, 2.1, 4.2]) C(179 + Math.cos(a) * 10, 540 + Math.sin(a) * 10, .012, .42, mat.blackMetal);
-item('liv.ctable'); { const g = G(166.6, 563.6); books(g, -.1, .08, .38); vase(g, .14, -.08, .38, mat.potTerra, .9); lc(g, -.02, -.16, .11, .02, .38, mat.brass); lc(g, -.02, -.16, .035, .07, .4, mat.cream); }
+item('liv.ctable', 'שולחן סלון'); C(166.6, 581.2, .3, .05, mat.trav, .33); C(166.6, 581.2, .2, .33, mat.trav, 0, .26);   // 60 cm round coffee table, ~30 cm to sofa and to TV console
+item('liv.ctable'); { const g = G(166.6, 581.2); books(g, -.1, .08, .38); vase(g, .14, -.08, .38, mat.potTerra, .9); lc(g, -.02, -.16, .11, .02, .38, mat.brass); lc(g, -.02, -.16, .035, .07, .4, mat.cream); }
 // TV on the party wall with a floating console – centred on the sofa
 zone(0, -67.4);
 item('liv.tv', 'טלוויזיה ומזנון'); B(62.5, 548, 17.5, 76, .3, mat.oak, .2, .012); B(62.5, 548, 17.5, 76, .012, mat.blackMetal, .5);
